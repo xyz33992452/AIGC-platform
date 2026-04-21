@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-runway-black: #000000;
+  --color-runway-deep: #030303;
+  --color-runway-surface: #1a1a1a;
+  --color-runway-border: #27272a;
+  --color-runway-white: #ffffff;
+  --color-runway-charcoal: #404040;
+  --color-runway-slate: #767d88;
+  --color-runway-mid: #7d848e;
+  --color-runway-muted: #a7a7a7;
+  --color-runway-silver: #c9ccd1;
+  --color-runway-cloud: #e9ecf2;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* {
+  box-shadow: none !important;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #000000;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #404040;
+}
+
+/* Selection */
+::selection {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+/* Focus ring */
+*:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.3);
+  outline-offset: 2px;
+}
+
+/* Uppercase label utility */
+.label-uppercase {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  color: #767d88;
+}
+
+/* Cinematic card */
+.cinematic-card {
+  background: #1a1a1a;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.cinematic-card:hover {
+  border-color: #404040;
+}
+
+/* Subtle border */
+.border-subtle {
+  border: 1px solid #27272a;
+}
+
+/* Input styling */
+input, textarea, select {
+  background: #1a1a1a;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  border-radius: 6px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  transition: border-color 0.2s ease;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: #767d88;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #7d848e;
+}

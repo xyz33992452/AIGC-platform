@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # 前端 - Next.js
+  web:
+    build:
+      context: ./aigc-web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  # 后端 - FastAPI
+  api:
+    build:
+      context: ./aigc-server
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/aigc_platform.db
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - RUNNINGHUB_API_KEY=${RUNNINGHUB_API_KEY:-}
+      - RUNNINGHUB_BASE_URL=https://www.runninghub.cn
+      - RUNNINGHUB_CHARACTER_APP_ID=2035617273355964417
+      - RUNNINGHUB_MOTION_APP_ID=2042597204287819777
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_BUCKET=aigc-platform
+    volumes:
+      - api-data:/app/data
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Huey Worker - 生成任务
+  worker-generation:
+    build:
+      context: ./aigc-server
+      dockerfile: Dockerfile
+    command: python -m huey_consumer app.tasks.huey_app -w 2 -k thread
+    environment:
+      - DATABASE_URL=sqlite:///./data/aigc_platform.db
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - RUNNINGHUB_API_KEY=${RUNNINGHUB_API_KEY:-}
+      - RUNNINGHUB_BASE_URL=https://www.runninghub.cn
+      - RUNNINGHUB_CHARACTER_APP_ID=2035617273355964417
+      - RUNNINGHUB_MOTION_APP_ID=2042597204287819777
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_BUCKET=aigc-platform
+    volumes:
+      - api-data:/app/data
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Huey Worker - 视频处理
+  worker-video:
+    build:
+      context: ./aigc-server
+      dockerfile: Dockerfile
+    command: python -m huey_consumer app.tasks.huey_app -w 4 -k thread
+    environment:
+      - DATABASE_URL=sqlite:///./data/aigc_platform.db
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - RUNNINGHUB_API_KEY=${RUNNINGHUB_API_KEY:-}
+      - RUNNINGHUB_BASE_URL=https://www.runninghub.cn
+      - RUNNINGHUB_CHARACTER_APP_ID=2035617273355964417
+      - RUNNINGHUB_MOTION_APP_ID=2042597204287819777
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_BUCKET=aigc-platform
+    volumes:
+      - api-data:/app/data
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # MinIO（本地对象存储）
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  api-data:
+  minio-data:
